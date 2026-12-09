@@ -19,7 +19,7 @@ import signal
 import sys
 import threading
 
-from pyspark import SparkConf, SparkContext
+from pyspark import SparkContext
 from pyspark.streaming import StreamingContext
 
 # Spark lanza procesos de Python: que usen el mismo intérprete que este programa
@@ -33,9 +33,7 @@ def update_func(new_values, last_sum):
 def create_context():
     # Este mensaje solo aparece cuando NO se recupera del checkpoint
     print("No hay checkpoint: creando un StreamingContext nuevo")
-    # Parada ordenada: como mucho 10 s (por defecto, 10 veces el intervalo de batch)
-    conf = SparkConf().set("spark.streaming.gracefulStopTimeout", "10s")
-    sc = SparkContext("local[*]", "RecoverableNetworkWordCount", conf=conf)
+    sc = SparkContext("local[*]", "RecoverableNetworkWordCount")
     sc.setLogLevel("ERROR")
     ssc = StreamingContext(sc, 5)
     ssc.checkpoint("checkpoint-recoverable")

@@ -15,7 +15,7 @@ import signal
 import sys
 import threading
 
-from pyspark import SparkConf, SparkContext
+from pyspark import SparkContext
 from pyspark.streaming import StreamingContext
 
 # Spark lanza procesos de Python: que usen el mismo intérprete que este programa
@@ -28,9 +28,7 @@ def update_sum(new_values, last_sum):
 
 def create_context():
     print("No hay checkpoint: empieza el partido")
-    # Parada ordenada: como mucho 10 s (por defecto, 10 veces el intervalo de batch)
-    conf = SparkConf().set("spark.streaming.gracefulStopTimeout", "10s")
-    sc = SparkContext("local[*]", "Ejercicio5MarcadorRecuperable", conf=conf)
+    sc = SparkContext("local[*]", "Ejercicio5MarcadorRecuperable")
     sc.setLogLevel("ERROR")
     ssc = StreamingContext(sc, 5)
     ssc.checkpoint("checkpoint-ejercicio5")
