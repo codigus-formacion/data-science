@@ -18,15 +18,16 @@ if __name__ == "__main__":
     sc.setLogLevel("ERROR")
     ssc = StreamingContext(sc, 5)
 
-    counts = (ssc.socketTextStream("localhost", 9999)
-                 .flatMap(lambda line: line.split(" "))
-                 .map(lambda word: word.lower())            # Sin distinguir mayúsculas
-                 .filter(lambda word: word != "")
-                 .map(lambda word: (word, 1))
-                 .reduceByKey(lambda x, y: x + y))
+    top = (ssc.socketTextStream("localhost", 9999)
+              .flatMap(lambda line: line.split(" "))
+              .map(lambda word: word.lower())            # Sin distinguir mayúsculas
+              .filter(lambda word: word != "")
+              .map(lambda word: (word, 1))
+              .reduceByKey(lambda x, y: x + y)
+              # Ordenamos cada RDD con transform
+              .transform(lambda rdd: rdd.sortBy(lambda kv: kv[1], ascending=False)))
 
-    # Ordenamos cada RDD con transform y mostramos solo los 3 primeros elementos
-    top = counts.transform(lambda rdd: rdd.sortBy(lambda kv: kv[1], ascending=False))
+    # Mostramos solo los 3 primeros elementos
     top.pprint(3)
 
     ssc.start()

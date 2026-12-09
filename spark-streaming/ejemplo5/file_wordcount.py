@@ -26,11 +26,10 @@ if __name__ == "__main__":
     ssc = StreamingContext(sc, 5)
 
     # Solo se procesan los ficheros que aparecen en el directorio DESPUÉS de arrancar
-    lines = ssc.textFileStream(os.path.abspath("entrada"))
-
-    counts = (lines.flatMap(lambda line: line.split(" "))
-                   .map(lambda word: (word, 1))
-                   .reduceByKey(lambda x, y: x + y))
+    counts = (ssc.textFileStream(os.path.abspath("entrada"))
+                 .flatMap(lambda line: line.split(" "))
+                 .map(lambda word: (word, 1))
+                 .reduceByKey(lambda x, y: x + y))
     counts.pprint()
 
     ssc.start()

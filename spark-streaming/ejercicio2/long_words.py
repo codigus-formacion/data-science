@@ -23,15 +23,14 @@ if __name__ == "__main__":
     # countByValueAndWindow se calcula de forma incremental: necesita checkpoint
     ssc.checkpoint("checkpoint-ejercicio2")
 
-    long_words = (ssc.socketTextStream("localhost", 9999)
-                  .flatMap(lambda line: line.split(" "))
-                  .filter(lambda word: len(word) > 5))
+    counts = (ssc.socketTextStream("localhost", 9999)
+                 .flatMap(lambda line: line.split(" "))
+                 .filter(lambda word: len(word) > 5)
+                 .countByValueAndWindow(20, 10)
+                 .filter(lambda kv: kv[1] > 0)           # Quitamos las que han salido de la ventana
+                 .transform(lambda rdd: rdd.sortBy(lambda kv: kv[1], ascending=False)))
 
-    counts = long_words.countByValueAndWindow(20, 10)
-
-    (counts.filter(lambda kv: kv[1] > 0)           # Quitamos las que han salido de la ventana
-           .transform(lambda rdd: rdd.sortBy(lambda kv: kv[1], ascending=False))
-           .pprint())
+    counts.pprint()
 
     ssc.start()
     ssc.awaitTermination()

@@ -23,14 +23,15 @@ if __name__ == "__main__":
     # La versión incremental de reduceByKeyAndWindow (con función inversa) necesita checkpoint
     ssc.checkpoint("checkpoint-window")
 
-    lines = ssc.socketTextStream("localhost", 9999)
-    words = lines.flatMap(lambda line: line.split(" "))
-    pairs = words.map(lambda word: (word, 1))
-    # Ventana de 30 segundos que se desliza cada 10 segundos (ambos múltiplos del batch de 5 s).
-    # La segunda función "resta" los batches que salen de la ventana (cálculo incremental)
-    windowed_counts = pairs.reduceByKeyAndWindow(lambda x, y: x + y, lambda x, y: x - y, 30, 10)
-    # Eliminamos las palabras cuyo conteo ha llegado a 0 al salir de la ventana
-    windowed_counts.filter(lambda kv: kv[1] > 0).pprint()
+    windowed_counts = (ssc.socketTextStream("localhost", 9999)
+                          .flatMap(lambda line: line.split(" "))
+                          .map(lambda word: (word, 1))
+                          # Ventana de 30 s que se desliza cada 10 s (ambos múltiplos del batch de 5 s).
+                          # La segunda función "resta" los batches que salen de la ventana (incremental)
+                          .reduceByKeyAndWindow(lambda x, y: x + y, lambda x, y: x - y, 30, 10)
+                          # Eliminamos las palabras cuyo conteo ha llegado a 0 al salir de la ventana
+                          .filter(lambda kv: kv[1] > 0))
+    windowed_counts.pprint()
 
     ssc.start()
     ssc.awaitTermination()

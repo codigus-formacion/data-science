@@ -27,16 +27,14 @@ if __name__ == "__main__":
     # RDD estático (no cambia entre batches) con las palabras que no queremos contar
     blacklist = sc.parallelize([("spark", True), ("kafka", True), ("rdd", True)])
 
-    pairs = (ssc.socketTextStream("localhost", 9999)
-                .flatMap(lambda line: line.split(" "))
-                .map(lambda word: (word, 1)))
-
-    # subtractByKey es una operación de RDDs: elimina las claves que aparecen en blacklist
-    filtered = pairs.transform(lambda rdd: rdd.subtractByKey(blacklist))
-
-    # sortBy tampoco existe en DStreams: lo aplicamos a cada RDD con transform
-    sorted_counts = (filtered.reduceByKey(lambda x, y: x + y)
-                             .transform(lambda rdd: rdd.sortBy(lambda kv: kv[1], ascending=False)))
+    sorted_counts = (ssc.socketTextStream("localhost", 9999)
+                        .flatMap(lambda line: line.split(" "))
+                        .map(lambda word: (word, 1))
+                        # subtractByKey es una operación de RDDs: elimina las claves que están en blacklist
+                        .transform(lambda rdd: rdd.subtractByKey(blacklist))
+                        .reduceByKey(lambda x, y: x + y)
+                        # sortBy tampoco existe en DStreams: lo aplicamos a cada RDD con transform
+                        .transform(lambda rdd: rdd.sortBy(lambda kv: kv[1], ascending=False)))
 
     sorted_counts.pprint()
 

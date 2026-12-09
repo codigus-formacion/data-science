@@ -33,10 +33,10 @@ if __name__ == "__main__":
         # last_sum: estado anterior de la clave (None si es la primera vez)
         return sum(new_values) + (last_sum or 0)
 
-    lines = ssc.socketTextStream("localhost", 9999)
-    running_counts = (lines.flatMap(lambda line: line.split(" "))
-                           .map(lambda word: (word, 1))
-                           .updateStateByKey(update_func, initialRDD=initial_state))
+    running_counts = (ssc.socketTextStream("localhost", 9999)
+                         .flatMap(lambda line: line.split(" "))
+                         .map(lambda word: (word, 1))
+                         .updateStateByKey(update_func, initialRDD=initial_state))
 
     running_counts.pprint()
 
