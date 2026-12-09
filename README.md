@@ -15,7 +15,7 @@ Su objetivo es ofrecer materiales prácticos que muestran el uso de diversas tec
 - **`docker_compose/`** — Ejemplo de una aplicación en Python dockerizada que utiliza una base de datos **MongoDB** mediante **Docker Compose**.  
 - **`hadoop_docker/`** — Ejemplo de un stack de **Hadoop** desplegado con **Docker Compose**, que incluye ejercicios y ejemplos para su ejecución en dicho entorno.  
 - **`spark/`** — Ejemplos básicos de **Apache Spark** utilizando *Jupyter Notebooks* en Python.  
-- **`spark-streaming/`** — Ejemplos introductorios de **Spark Streaming** con *Notebooks* en Python.  
+- **`spark-streaming/`** — Ejemplos de **Spark Streaming** (*DStreams*) en Python, ejecutables en local con uv.  
 - **`vagrant-vm/`** — Máquina virtual **Ubuntu** configurada mediante **Vagrant** y **VirtualBox**, preparada para ejecutar **Docker** y **Docker Compose**.
 
 ---

@@ -1,0 +1,36 @@
+"""Ejemplo 6 (DStreams): cuenta de palabras en una ventana deslizante.
+
+Cada 10 segundos se muestran las palabras recibidas en los últimos 30 segundos.
+
+Ejecución (con el entorno de Python activado, en dos terminales, desde la carpeta spark-streaming):
+    python socket_server.py
+    python ejemplo6/network_wordcount_win.py
+"""
+
+import os
+import sys
+
+from pyspark import SparkContext
+from pyspark.streaming import StreamingContext
+
+# Spark lanza procesos de Python: que usen el mismo intérprete que este programa
+os.environ.setdefault("PYSPARK_PYTHON", sys.executable)
+
+if __name__ == "__main__":
+    sc = SparkContext("local[*]", "WindowedNetworkWordCount")
+    sc.setLogLevel("ERROR")
+    ssc = StreamingContext(sc, 5)
+    # La versión incremental de reduceByKeyAndWindow (con función inversa) necesita checkpoint
+    ssc.checkpoint("checkpoint-window")
+
+    lines = ssc.socketTextStream("localhost", 9999)
+    words = lines.flatMap(lambda line: line.split(" "))
+    pairs = words.map(lambda word: (word, 1))
+    # Ventana de 30 segundos que se desliza cada 10 segundos (ambos múltiplos del lote de 5 s).
+    # La segunda función "resta" los lotes que salen de la ventana (cálculo incremental)
+    windowed_counts = pairs.reduceByKeyAndWindow(lambda x, y: x + y, lambda x, y: x - y, 30, 10)
+    # Eliminamos las palabras cuyo conteo ha llegado a 0 al salir de la ventana
+    windowed_counts.filter(lambda kv: kv[1] > 0).pprint()
+
+    ssc.start()
+    ssc.awaitTermination()

@@ -1,0 +1,16 @@
+# Ejercicio 1: las palabras más frecuentes
+
+Muestra en cada lote de 5 segundos las **3 palabras más frecuentes**, sin distinguir mayúsculas de minúsculas.
+
+- Pista: `transform` permite ordenar cada RDD con `sortBy`, y `pprint` admite el número de elementos que se muestran.
+
+## Ejecución
+
+Con el entorno de Python activado (ver el [README de spark-streaming](../README.md)), desde la carpeta `spark-streaming` y en dos terminales:
+
+```bash
+$ python socket_server.py --auto
+$ python ejercicio1/top_palabras.py
+```
+
+La solución está en `top_palabras.py`.
