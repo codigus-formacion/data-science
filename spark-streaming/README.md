@@ -10,10 +10,10 @@ Cada ejemplo y cada ejercicio está en su propia carpeta. Todos se ejecutan **de
 
 | Carpeta | Fichero | Contenido | Datos de entrada |
 |---|---|---|---|
-| `ejemplo1/` | `network_wordcount.py` | Cuenta de palabras en cada lote | `socket_server.py` |
+| `ejemplo1/` | `network_wordcount.py` | Cuenta de palabras en cada batch | `socket_server.py` |
 | `ejemplo2/` | `stateful_network_wordcount.py` | Cuenta acumulada con `updateStateByKey` | `socket_server.py` |
 | `ejemplo3/` | `transform_network_wordcount.py` | `transform` para cruzar con un RDD estático y ordenar | `socket_server.py --auto` |
-| `ejemplo4/` | `dataframe_network_wordcount.py` | DataFrames sobre cada lote con `foreachRDD` | `socket_server.py --auto` |
+| `ejemplo4/` | `dataframe_network_wordcount.py` | DataFrames sobre cada batch con `foreachRDD` | `socket_server.py --auto` |
 | `ejemplo5/` | `file_wordcount.py` | Ficheros que llegan a un directorio con `textFileStream` | `file_generator.py` |
 | `ejemplo6/` | `network_wordcount_win.py` | Ventana deslizante con `reduceByKeyAndWindow` | `socket_server.py --auto` |
 | `ejemplo7/` | `recoverable_network_wordcount.py` | Recuperación de fallos con checkpoint y `getOrCreate` | `socket_server.py --auto` |
@@ -24,10 +24,10 @@ Cada carpeta tiene el enunciado (`README.md`) y la solución.
 
 | Carpeta | Fichero | Enunciado | Datos de entrada |
 |---|---|---|---|
-| `ejercicio1/` | `top_palabras.py` | Las 3 palabras más frecuentes de cada lote | `socket_server.py --auto` |
+| `ejercicio1/` | `top_palabras.py` | Las 3 palabras más frecuentes de cada batch | `socket_server.py --auto` |
 | `ejercicio2/` | `palabras_largas.py` | Palabras de más de 5 letras en una ventana | `socket_server.py --auto` |
 | `ejercicio3/` | `marcador.py` | Marcador en directo de un partido | `socket_server.py --match` |
-| `ejercicio4/` | `estadisticas_sql.py` | Estadísticas de cada lote con SQL y guardado en Parquet | `socket_server.py --match` |
+| `ejercicio4/` | `estadisticas_sql.py`, `marcador_final.py` | Estadísticas de cada batch con SQL, guardado en CSV y marcador final con DataFrames | `socket_server.py --match` |
 | `ejercicio5/` | `marcador_recuperable.py` | Marcador tolerante a fallos | `socket_server.py --match` |
 
 ### Utilidades
@@ -100,6 +100,6 @@ $ python ejemplo1/network_wordcount.py
 
 El ejemplo 5 no usa el socket: primero se lanza `python ejemplo5/file_wordcount.py` y después, en la otra terminal, `python file_generator.py`, que crea un fichero nuevo en `entrada/` cada 3 segundos.
 
-Mientras un ejemplo está en marcha, la interfaz web de Spark está en <http://localhost:4040>. La pestaña **Streaming** muestra la tasa de entrada, el retraso y el tiempo de procesamiento de cada lote.
+Mientras un ejemplo está en marcha, la interfaz web de Spark está en <http://localhost:4040>. La pestaña **Streaming** muestra la tasa de entrada, el retraso y el tiempo de procesamiento de cada batch.
 
 Para detener un ejemplo, pulsamos `Ctrl+C`. Los ejemplos con estado crean carpetas `checkpoint-*` que se pueden borrar.

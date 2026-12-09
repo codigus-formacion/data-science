@@ -1,4 +1,4 @@
-"""Ejemplo 4 (DStreams): DataFrames sobre los lotes de un DStream.
+"""Ejemplo 4 (DStreams): DataFrames sobre los batches de un DStream.
 
 Con foreachRDD convertimos cada RDD del flujo en un DataFrame y lo procesamos con la
 API de DataFrames, igual que en el tema de datos estructurados.
@@ -21,18 +21,18 @@ os.environ.setdefault("PYSPARK_PYTHON", sys.executable)
 
 
 def process(time, rdd):
-    """Se ejecuta en el driver una vez por lote. 'time' es el instante del lote."""
+    """Se ejecuta en el driver una vez por batch. 'time' es el instante del batch."""
     print(f"========= {time} =========")
     if rdd.isEmpty():
         return
 
-    # SparkSession sobre el SparkContext que ya está en marcha (se reutiliza en cada lote)
+    # SparkSession sobre el SparkContext que ya está en marcha (se reutiliza en cada batch)
     spark = SparkSession.builder.getOrCreate()
 
     # RDD de palabras -> DataFrame con una columna 'word'
     words_df = spark.createDataFrame(rdd.map(lambda w: Row(word=w)))
 
-    # Las 5 palabras más frecuentes del lote
+    # Las 5 palabras más frecuentes del batch
     (words_df.groupBy("word")
              .count()
              .orderBy(F.desc("count"))

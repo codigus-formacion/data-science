@@ -1,6 +1,6 @@
 # Ejercicio 3: marcador en directo
 
-El servidor envía los eventos de un partido con el formato `equipo,jugador,evento` (por ejemplo, `Barcelona,Raphinha,gol`). Muestra en cada lote:
+El servidor envía los eventos de un partido con el formato `equipo,jugador,evento` (por ejemplo, `Barcelona,Raphinha,gol`). Muestra en cada batch:
 
 1. El **marcador** acumulado: goles de cada equipo desde el inicio del partido
 2. Los **3 máximos goleadores** acumulados

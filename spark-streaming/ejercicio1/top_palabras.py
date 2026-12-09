@@ -1,4 +1,4 @@
-"""Ejercicio 1 (solución): las 3 palabras más frecuentes de cada lote.
+"""Ejercicio 1 (solución): las 3 palabras más frecuentes de cada batch.
 
     python socket_server.py --auto
     python ejercicio1/top_palabras.py

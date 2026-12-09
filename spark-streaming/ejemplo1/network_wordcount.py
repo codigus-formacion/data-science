@@ -1,4 +1,4 @@
-"""Ejemplo 1 (DStreams): cuenta las palabras recibidas por un socket en cada lote.
+"""Ejemplo 1 (DStreams): cuenta las palabras recibidas por un socket en cada batch.
 
 Ejecución (con el entorno de Python activado, en dos terminales, desde la carpeta spark-streaming):
     python socket_server.py
@@ -16,7 +16,7 @@ os.environ.setdefault("PYSPARK_PYTHON", sys.executable)
 
 if __name__ == "__main__":
     # Contexto local con todos los cores disponibles (el receptor ocupa uno en exclusiva,
-    # así que necesitamos al menos 2) y lotes de 5 segundos
+    # así que necesitamos al menos 2) y batches de 5 segundos
     sc = SparkContext("local[*]", "NetworkWordCount")
     sc.setLogLevel("ERROR")
     ssc = StreamingContext(sc, 5)
@@ -25,7 +25,7 @@ if __name__ == "__main__":
     lines = ssc.socketTextStream("localhost", 9999)
     # Dividimos cada línea en palabras
     words = lines.flatMap(lambda line: line.split(" "))
-    # Contamos cada palabra dentro de cada lote
+    # Contamos cada palabra dentro de cada batch
     pairs = words.map(lambda word: (word, 1))
     word_counts = pairs.reduceByKey(lambda x, y: x + y)
     # Mostramos los 10 primeros elementos de cada RDD generado en el DStream

@@ -1,6 +1,6 @@
 # Ejercicio 1: las palabras más frecuentes
 
-Muestra en cada lote de 5 segundos las **3 palabras más frecuentes**, sin distinguir mayúsculas de minúsculas.
+Muestra en cada batch de 5 segundos las **3 palabras más frecuentes**, sin distinguir mayúsculas de minúsculas.
 
 - Pista: `transform` permite ordenar cada RDD con `sortBy`, y `pprint` admite el número de elementos que se muestran.
 

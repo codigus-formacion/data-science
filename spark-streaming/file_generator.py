@@ -12,9 +12,13 @@ import os
 import random
 import time
 
-from socket_server import WORDS
-
 INPUT_DIR = "entrada"
+
+# Palabras con las que se forman las frases de los ficheros
+WORDS = [
+    "spark", "streaming", "datos", "tiempo", "real", "ventana", "batch",
+    "evento", "kafka", "rdd", "gol", "partido", "equipo", "jugador",
+]
 
 
 def main():

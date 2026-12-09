@@ -1,9 +1,9 @@
 """Ejemplo 3 (DStreams): transformaciones libres sobre cada RDD con transform.
 
-Con transform podemos aplicar a cada lote cualquier operación de RDDs, aunque no exista
+Con transform podemos aplicar a cada batch cualquier operación de RDDs, aunque no exista
 como operación de DStreams. Aquí la usamos para:
   1. Cruzar el flujo con un RDD estático (una "lista negra" de palabras que descartamos)
-  2. Ordenar las palabras de cada lote de mayor a menor frecuencia
+  2. Ordenar las palabras de cada batch de mayor a menor frecuencia
 
 Ejecución (con el entorno de Python activado, en dos terminales, desde la carpeta spark-streaming):
     python socket_server.py --auto
@@ -24,7 +24,7 @@ if __name__ == "__main__":
     sc.setLogLevel("ERROR")
     ssc = StreamingContext(sc, 5)
 
-    # RDD estático (no cambia entre lotes) con las palabras que no queremos contar
+    # RDD estático (no cambia entre batches) con las palabras que no queremos contar
     blacklist = sc.parallelize([("spark", True), ("kafka", True), ("rdd", True)])
 
     pairs = (ssc.socketTextStream("localhost", 9999)

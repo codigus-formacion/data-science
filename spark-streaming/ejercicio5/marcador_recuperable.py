@@ -1,7 +1,8 @@
 """Ejercicio 5 (solución): marcador que sobrevive a un reinicio del programa.
 
 Es el ejercicio 3 con StreamingContext.getOrCreate: si se para el programa (Ctrl+C) y se
-vuelve a lanzar, el marcador continúa desde el último checkpoint.
+vuelve a lanzar, el marcador continúa desde el último checkpoint. Al pulsar Ctrl+C, el
+programa para de forma ordenada, como en el ejemplo 7.
 
     python socket_server.py --match
     python ejercicio5/marcador_recuperable.py
@@ -10,9 +11,11 @@ Si se cambia el código, hay que borrar la carpeta checkpoint-ejercicio5.
 """
 
 import os
+import signal
 import sys
+import threading
 
-from pyspark import SparkContext
+from pyspark import SparkConf, SparkContext
 from pyspark.streaming import StreamingContext
 
 # Spark lanza procesos de Python: que usen el mismo intérprete que este programa
@@ -27,7 +30,9 @@ def update_sum(new_values, last_sum):
 
 def create_context():
     print("No hay checkpoint: empieza el partido")
-    sc = SparkContext("local[*]", "Ejercicio5MarcadorRecuperable")
+    # Parada ordenada: como mucho 10 s (por defecto, 10 veces el intervalo de batch)
+    conf = SparkConf().set("spark.streaming.gracefulStopTimeout", "10s")
+    sc = SparkContext("local[*]", "Ejercicio5MarcadorRecuperable", conf=conf)
     sc.setLogLevel("ERROR")
     ssc = StreamingContext(sc, 5)
     ssc.checkpoint(CHECKPOINT)
@@ -41,8 +46,23 @@ def create_context():
     return ssc
 
 
+def wait_and_stop_gracefully(ssc):
+    """Espera hasta que se pulse Ctrl+C y entonces para de forma ordenada.
+
+    En PySpark, Ctrl+C no para de forma ordenada (ni con spark.streaming.stopGracefullyOnShutdown):
+    el manejador de PySpark cancela los trabajos en curso. Por eso Ctrl+C solo marca que hay que
+    parar, y después se llama a stop con stopGraceFully=True.
+    """
+    stop_requested = threading.Event()
+    signal.signal(signal.SIGINT, lambda signum, frame: stop_requested.set())
+    while not stop_requested.is_set() and not ssc.awaitTerminationOrTimeout(1):
+        pass
+    print("Parando de forma ordenada: se terminan de procesar los batches pendientes...")
+    ssc.stop(stopSparkContext=True, stopGraceFully=True)
+
+
 if __name__ == "__main__":
     ssc = StreamingContext.getOrCreate(CHECKPOINT, create_context)
     ssc.sparkContext.setLogLevel("ERROR")
     ssc.start()
-    ssc.awaitTermination()
+    wait_and_stop_gracefully(ssc)

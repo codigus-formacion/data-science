@@ -1,6 +1,6 @@
 """Ejercicio 3 (solución): marcador y máximos goleadores de un partido en directo.
 
-Cada línea recibida tiene el formato "equipo,jugador,evento". Se muestra en cada lote el
+Cada línea recibida tiene el formato "equipo,jugador,evento". Se muestra en cada batch el
 marcador acumulado (goles por equipo) y los goles acumulados de cada jugador.
 
     python socket_server.py --match

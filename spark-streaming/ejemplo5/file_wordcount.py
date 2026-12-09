@@ -1,6 +1,6 @@
 """Ejemplo 5 (DStreams): cuenta de palabras de los ficheros que llegan a un directorio.
 
-textFileStream vigila un directorio y, en cada lote, lee los ficheros de texto nuevos.
+textFileStream vigila un directorio y, en cada batch, lee los ficheros de texto nuevos.
 No usa receptor, así que no necesita un core reservado.
 
 Ejecución (con el entorno de Python activado, en dos terminales, desde la carpeta spark-streaming):

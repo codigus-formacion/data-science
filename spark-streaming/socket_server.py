@@ -21,7 +21,7 @@ import sys
 import time
 
 WORDS = [
-    "spark", "streaming", "datos", "tiempo", "real", "ventana", "lote",
+    "spark", "streaming", "datos", "tiempo", "real", "ventana", "batch",
     "evento", "kafka", "rdd", "gol", "partido", "equipo", "jugador",
 ]
 

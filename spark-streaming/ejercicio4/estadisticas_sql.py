@@ -1,8 +1,9 @@
-"""Ejercicio 4 (solución): estadísticas de cada lote con SQL y guardado en Parquet.
+"""Ejercicio 4 (solución): estadísticas de cada batch con SQL y guardado en CSV.
 
-Cada lote de eventos ("equipo,jugador,evento") se convierte en un DataFrame. Con SQL se
-muestra cuántos eventos de cada tipo ha tenido cada equipo en el lote, y los eventos se
-añaden a una carpeta Parquet junto con el instante del lote.
+Cada batch de eventos ("equipo,jugador,evento") se convierte en un DataFrame. Con SQL se
+muestra cuántos eventos de cada tipo ha tenido cada equipo en el batch, y los eventos se
+añaden a una carpeta en formato CSV junto con el instante del batch. Después,
+marcador_final.py lee esa carpeta con DataFrames y calcula el marcador final.
 
     python socket_server.py --match
     python ejercicio4/estadisticas_sql.py
@@ -41,10 +42,13 @@ def process(time, rdd):
         ORDER BY team
     """).show()
 
-    # Guardamos los eventos del lote (se añaden a los de los lotes anteriores)
+    # Guardamos los eventos del batch en CSV, con cabecera (se añaden a los de los batches anteriores).
+    # coalesce(1) junta las particiones para escribir un único fichero por batch
     (events.withColumn("batch_time", F.lit(time))
+            .coalesce(1)
             .write.mode("append")
-            .parquet(OUTPUT_DIR))
+            .option("header", True)
+            .csv(OUTPUT_DIR))
 
 
 if __name__ == "__main__":
