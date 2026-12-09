@@ -1,12 +1,12 @@
-"""Ejercicio 4 (solución): estadísticas de cada batch con SQL y guardado en CSV.
+"""Ejercicio 4 (solución): estadísticas de cada batch con DataFrames y guardado en CSV.
 
-Cada batch de eventos ("equipo,jugador,evento") se convierte en un DataFrame. Con SQL se
+Cada batch de eventos ("equipo,jugador,evento") se convierte en un DataFrame y se
 muestra cuántos eventos de cada tipo ha tenido cada equipo en el batch, y los eventos se
 añaden a una carpeta en formato CSV junto con el instante del batch. Después,
-marcador_final.py lee esa carpeta con DataFrames y calcula el marcador final.
+final_scoreboard.py lee esa carpeta con DataFrames y calcula el marcador final.
 
-    python socket_server.py --match
-    python ejercicio4/estadisticas_sql.py
+    python ../socket_server.py --match   # Terminal 1: genera los datos de entrada
+    python batch_stats.py                # Terminal 2: programa de Spark
 """
 
 import os
@@ -20,8 +20,6 @@ from pyspark.streaming import StreamingContext
 # Spark lanza procesos de Python: que usen el mismo intérprete que este programa
 os.environ.setdefault("PYSPARK_PYTHON", sys.executable)
 
-OUTPUT_DIR = "salida-ejercicio4"
-
 
 def process(time, rdd):
     if rdd.isEmpty():
@@ -29,18 +27,15 @@ def process(time, rdd):
     spark = SparkSession.builder.getOrCreate()
 
     events = spark.createDataFrame(rdd.map(lambda e: Row(team=e[0], player=e[1], event=e[2])))
-    events.createOrReplaceTempView("events")
 
+    # Goles, tarjetas y eventos de cada equipo en este batch
     print(f"========= {time} =========")
-    spark.sql("""
-        SELECT team,
-               SUM(CASE WHEN event = 'gol' THEN 1 ELSE 0 END)     AS goals,
-               SUM(CASE WHEN event = 'tarjeta' THEN 1 ELSE 0 END) AS cards,
-               COUNT(*)                                             AS events
-        FROM events
-        GROUP BY team
-        ORDER BY team
-    """).show()
+    (events.groupBy("team")
+           .agg(F.sum(F.when(F.col("event") == "gol", 1).otherwise(0)).alias("goals"),
+                F.sum(F.when(F.col("event") == "tarjeta", 1).otherwise(0)).alias("cards"),
+                F.count("*").alias("events"))
+           .orderBy("team")
+           .show())
 
     # Guardamos los eventos del batch en CSV, con cabecera (se añaden a los de los batches anteriores).
     # coalesce(1) junta las particiones para escribir un único fichero por batch
@@ -48,11 +43,11 @@ def process(time, rdd):
             .coalesce(1)
             .write.mode("append")
             .option("header", True)
-            .csv(OUTPUT_DIR))
+            .csv("salida-ejercicio4"))
 
 
 if __name__ == "__main__":
-    sc = SparkContext("local[*]", "Ejercicio4EstadisticasSQL")
+    sc = SparkContext("local[*]", "Ejercicio4BatchStats")
     sc.setLogLevel("ERROR")
     ssc = StreamingContext(sc, 5)
 

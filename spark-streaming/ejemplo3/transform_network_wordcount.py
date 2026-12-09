@@ -5,9 +5,9 @@ como operación de DStreams. Aquí la usamos para:
   1. Cruzar el flujo con un RDD estático (una "lista negra" de palabras que descartamos)
   2. Ordenar las palabras de cada batch de mayor a menor frecuencia
 
-Ejecución (con el entorno de Python activado, en dos terminales, desde la carpeta spark-streaming):
-    python socket_server.py --auto
-    python ejemplo3/transform_network_wordcount.py
+Ejecución (con el entorno de Python activado, en dos terminales, desde la carpeta ejemplo3):
+    python ../socket_server.py --auto       # Terminal 1: genera los datos de entrada
+    python transform_network_wordcount.py   # Terminal 2: programa de Spark
 """
 
 import os

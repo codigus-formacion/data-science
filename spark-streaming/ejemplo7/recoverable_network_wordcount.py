@@ -7,9 +7,9 @@ a partir del checkpoint y la cuenta acumulada continúa donde se quedó.
 Al pulsar Ctrl+C, el programa para de forma ordenada: antes de terminar procesa los batches
 pendientes, para no perder los datos ya recibidos.
 
-Ejecución (con el entorno de Python activado, en dos terminales, desde la carpeta spark-streaming):
-    python socket_server.py --auto
-    python ejemplo7/recoverable_network_wordcount.py
+Ejecución (con el entorno de Python activado, en dos terminales, desde la carpeta ejemplo7):
+    python ../socket_server.py --auto         # Terminal 1: genera los datos de entrada
+    python recoverable_network_wordcount.py   # Terminal 2: programa de Spark
 
 Si se cambia el código, hay que borrar la carpeta checkpoint-recoverable.
 """
@@ -25,8 +25,6 @@ from pyspark.streaming import StreamingContext
 # Spark lanza procesos de Python: que usen el mismo intérprete que este programa
 os.environ.setdefault("PYSPARK_PYTHON", sys.executable)
 
-CHECKPOINT = "checkpoint-recoverable"
-
 
 def update_func(new_values, last_sum):
     return sum(new_values) + (last_sum or 0)
@@ -40,7 +38,7 @@ def create_context():
     sc = SparkContext("local[*]", "RecoverableNetworkWordCount", conf=conf)
     sc.setLogLevel("ERROR")
     ssc = StreamingContext(sc, 5)
-    ssc.checkpoint(CHECKPOINT)
+    ssc.checkpoint("checkpoint-recoverable")
 
     # Todo el grafo de DStreams debe definirse dentro de esta función
     counts = (ssc.socketTextStream("localhost", 9999)
@@ -67,7 +65,7 @@ def wait_and_stop_gracefully(ssc):
 
 
 if __name__ == "__main__":
-    ssc = StreamingContext.getOrCreate(CHECKPOINT, create_context)
+    ssc = StreamingContext.getOrCreate("checkpoint-recoverable", create_context)
     ssc.sparkContext.setLogLevel("ERROR")
     ssc.start()
     wait_and_stop_gracefully(ssc)

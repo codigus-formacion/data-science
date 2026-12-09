@@ -7,11 +7,11 @@ Modifica el ejercicio 3 para que, si el programa se detiene (`Ctrl+C`) y se vuel
 
 ## Ejecución
 
-Con el entorno de Python activado (ver el [README de spark-streaming](../README.md)), desde la carpeta `spark-streaming` y en dos terminales:
+Con el entorno de Python activado (ver el [README de spark-streaming](../README.md)), desde la carpeta `ejercicio5` y en dos terminales:
 
 ```bash
-$ python socket_server.py --match
-$ python ejercicio5/marcador_recuperable.py
+$ python ../socket_server.py --match   # Terminal 1: genera los datos de entrada
+$ python recoverable_scoreboard.py     # Terminal 2: programa de Spark
 ```
 
-La solución está en `marcador_recuperable.py`.
+La solución está en `recoverable_scoreboard.py`.

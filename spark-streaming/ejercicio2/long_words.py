@@ -3,8 +3,8 @@
 Cada 10 segundos se muestran, ordenadas de mayor a menor frecuencia, las palabras de más
 de 5 letras recibidas en los últimos 20 segundos.
 
-    python socket_server.py --auto
-    python ejercicio2/palabras_largas.py
+    python ../socket_server.py --auto   # Terminal 1: genera los datos de entrada
+    python long_words.py                # Terminal 2: programa de Spark
 """
 
 import os

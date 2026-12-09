@@ -2,9 +2,9 @@
 
 Cada 10 segundos se muestran las palabras recibidas en los últimos 30 segundos.
 
-Ejecución (con el entorno de Python activado, en dos terminales, desde la carpeta spark-streaming):
-    python socket_server.py
-    python ejemplo6/network_wordcount_win.py
+Ejecución (con el entorno de Python activado, en dos terminales, desde la carpeta ejemplo6):
+    python ../socket_server.py        # Terminal 1: genera los datos de entrada
+    python network_wordcount_win.py   # Terminal 2: programa de Spark
 """
 
 import os

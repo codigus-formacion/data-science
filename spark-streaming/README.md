@@ -4,7 +4,7 @@ Ejemplos del tema de **Spark Streaming** con la API de **DStreams** (basada en R
 
 > La API de DStreams está obsoleta desde Spark 3.4 y no funciona en Databricks Free Edition (no permite usar RDDs), así que estos ejemplos se ejecutan en local.
 
-Cada ejemplo y cada ejercicio está en su propia carpeta. Todos se ejecutan **desde esta carpeta** (`spark-streaming`).
+Cada ejemplo y cada ejercicio está en su propia carpeta. Cada uno se ejecuta **desde su carpeta** (por ejemplo, `cd ejemplo1`). Los generadores de datos están en esta carpeta (`spark-streaming`), así que se lanzan con `python ../socket_server.py` o `python ../file_generator.py`.
 
 ### Ejemplos
 
@@ -24,16 +24,16 @@ Cada carpeta tiene el enunciado (`README.md`) y la solución.
 
 | Carpeta | Fichero | Enunciado | Datos de entrada |
 |---|---|---|---|
-| `ejercicio1/` | `top_palabras.py` | Las 3 palabras más frecuentes de cada batch | `socket_server.py --auto` |
-| `ejercicio2/` | `palabras_largas.py` | Palabras de más de 5 letras en una ventana | `socket_server.py --auto` |
-| `ejercicio3/` | `marcador.py` | Marcador en directo de un partido | `socket_server.py --match` |
-| `ejercicio4/` | `estadisticas_sql.py`, `marcador_final.py` | Estadísticas de cada batch con SQL, guardado en CSV y marcador final con DataFrames | `socket_server.py --match` |
-| `ejercicio5/` | `marcador_recuperable.py` | Marcador tolerante a fallos | `socket_server.py --match` |
+| `ejercicio1/` | `top_words.py` | Las 3 palabras más frecuentes de cada batch | `socket_server.py --auto` |
+| `ejercicio2/` | `long_words.py` | Palabras de más de 5 letras en una ventana | `socket_server.py --auto` |
+| `ejercicio3/` | `scoreboard.py` | Marcador en directo de un partido | `socket_server.py --match` |
+| `ejercicio4/` | `batch_stats.py`, `final_scoreboard.py` | Estadísticas de cada batch con DataFrames, guardado en CSV y marcador final con DataFrames | `socket_server.py --match` |
+| `ejercicio5/` | `recoverable_scoreboard.py` | Marcador tolerante a fallos | `socket_server.py --match` |
 
 ### Utilidades
 
 - `socket_server.py`: servidor de texto por socket en `localhost:9999` (sustituye a `nc`)
-- `file_generator.py`: generador de ficheros de texto para el ejemplo 5
+- `file_generator.py`: generador de ficheros de texto para el ejemplo 5 (con `--dir` se indica el directorio donde se crean)
 
 ## Requisito previo: Java
 
@@ -78,28 +78,30 @@ $ source .venv/bin/activate      # Linux/macOS
 $ .venv\Scripts\activate         # Windows
 ```
 
-> Con uv también se puede ejecutar sin activar el entorno, anteponiendo `uv run` a cada comando (por ejemplo, `uv run python ejemplo1/network_wordcount.py`).
+> Con uv también se puede ejecutar sin activar el entorno, anteponiendo `uv run` a cada comando (por ejemplo, `uv run python network_wordcount.py`).
 
 ## Ejecutar los ejemplos
 
-Con el entorno activado, todos los ejemplos y ejercicios se ejecutan con `python` desde esta carpeta. Necesitamos **dos terminales**: una para generar los datos y otra para el programa de Spark.
+Con el entorno activado, cada ejemplo y cada ejercicio se ejecuta con `python` desde su carpeta. Necesitamos **dos terminales**, las dos en la carpeta del ejemplo: una para generar los datos y otra para el programa de Spark. Así, las carpetas que crea cada programa (checkpoints, ficheros de entrada y de salida) quedan dentro de la carpeta del ejemplo.
 
 **Terminal 1**: arrancamos el servidor de texto en `localhost:9999`. Hay tres modos:
 
 ```bash
-$ python socket_server.py              # Cada línea que escribamos se envía a Spark
-$ python socket_server.py --auto       # Genera frases aleatorias cada segundo
-$ python socket_server.py --match      # Genera eventos de un partido: equipo,jugador,evento
+$ cd ejemplo1
+$ python ../socket_server.py           # Cada línea que escribamos se envía a Spark
+$ python ../socket_server.py --auto    # Genera frases aleatorias cada segundo
+$ python ../socket_server.py --match   # Genera eventos de un partido: equipo,jugador,evento
 ```
 
 **Terminal 2**: lanzamos el ejemplo:
 
 ```bash
-$ python ejemplo1/network_wordcount.py
+$ cd ejemplo1
+$ python network_wordcount.py
 ```
 
-El ejemplo 5 no usa el socket: primero se lanza `python ejemplo5/file_wordcount.py` y después, en la otra terminal, `python file_generator.py`, que crea un fichero nuevo en `entrada/` cada 3 segundos.
+El ejemplo 5 no usa el socket: desde la carpeta `ejemplo5`, primero se lanza `python file_wordcount.py` y después, en la otra terminal, `python ../file_generator.py --dir entrada`, que crea un fichero nuevo en `ejemplo5/entrada/` cada 3 segundos.
 
 Mientras un ejemplo está en marcha, la interfaz web de Spark está en <http://localhost:4040>. La pestaña **Streaming** muestra la tasa de entrada, el retraso y el tiempo de procesamiento de cada batch.
 
-Para detener un ejemplo, pulsamos `Ctrl+C`. Los ejemplos con estado crean carpetas `checkpoint-*` que se pueden borrar.
+Para detener un ejemplo, pulsamos `Ctrl+C`. Los ejemplos con estado crean en su carpeta carpetas `checkpoint-*` que se pueden borrar.

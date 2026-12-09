@@ -3,8 +3,8 @@
 Cada línea recibida tiene el formato "equipo,jugador,evento". Se muestra en cada batch el
 marcador acumulado (goles por equipo) y los goles acumulados de cada jugador.
 
-    python socket_server.py --match
-    python ejercicio3/marcador.py
+    python ../socket_server.py --match   # Terminal 1: genera los datos de entrada
+    python scoreboard.py                 # Terminal 2: programa de Spark
 """
 
 import os

@@ -1,8 +1,8 @@
 """Ejemplo 1 (DStreams): cuenta las palabras recibidas por un socket en cada batch.
 
-Ejecución (con el entorno de Python activado, en dos terminales, desde la carpeta spark-streaming):
-    python socket_server.py
-    python ejemplo1/network_wordcount.py
+Ejecución (con el entorno de Python activado, en dos terminales, desde la carpeta ejemplo1):
+    python ../socket_server.py    # Terminal 1: genera los datos de entrada
+    python network_wordcount.py   # Terminal 2: programa de Spark
 """
 
 import os

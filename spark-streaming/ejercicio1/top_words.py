@@ -1,7 +1,7 @@
 """Ejercicio 1 (solución): las 3 palabras más frecuentes de cada batch.
 
-    python socket_server.py --auto
-    python ejercicio1/top_palabras.py
+    python ../socket_server.py --auto   # Terminal 1: genera los datos de entrada
+    python top_words.py                 # Terminal 2: programa de Spark
 """
 
 import os

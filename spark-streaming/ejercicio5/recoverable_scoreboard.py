@@ -4,8 +4,8 @@ Es el ejercicio 3 con StreamingContext.getOrCreate: si se para el programa (Ctrl
 vuelve a lanzar, el marcador continúa desde el último checkpoint. Al pulsar Ctrl+C, el
 programa para de forma ordenada, como en el ejemplo 7.
 
-    python socket_server.py --match
-    python ejercicio5/marcador_recuperable.py
+    python ../socket_server.py --match   # Terminal 1: genera los datos de entrada
+    python recoverable_scoreboard.py     # Terminal 2: programa de Spark
 
 Si se cambia el código, hay que borrar la carpeta checkpoint-ejercicio5.
 """
@@ -21,8 +21,6 @@ from pyspark.streaming import StreamingContext
 # Spark lanza procesos de Python: que usen el mismo intérprete que este programa
 os.environ.setdefault("PYSPARK_PYTHON", sys.executable)
 
-CHECKPOINT = "checkpoint-ejercicio5"
-
 
 def update_sum(new_values, last_sum):
     return sum(new_values) + (last_sum or 0)
@@ -35,7 +33,7 @@ def create_context():
     sc = SparkContext("local[*]", "Ejercicio5MarcadorRecuperable", conf=conf)
     sc.setLogLevel("ERROR")
     ssc = StreamingContext(sc, 5)
-    ssc.checkpoint(CHECKPOINT)
+    ssc.checkpoint("checkpoint-ejercicio5")
 
     scoreboard = (ssc.socketTextStream("localhost", 9999)
                   .map(lambda line: line.split(","))
@@ -62,7 +60,7 @@ def wait_and_stop_gracefully(ssc):
 
 
 if __name__ == "__main__":
-    ssc = StreamingContext.getOrCreate(CHECKPOINT, create_context)
+    ssc = StreamingContext.getOrCreate("checkpoint-ejercicio5", create_context)
     ssc.sparkContext.setLogLevel("ERROR")
     ssc.start()
     wait_and_stop_gracefully(ssc)

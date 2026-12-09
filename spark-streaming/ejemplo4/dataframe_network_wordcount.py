@@ -3,9 +3,9 @@
 Con foreachRDD convertimos cada RDD del flujo en un DataFrame y lo procesamos con la
 API de DataFrames, igual que en el tema de datos estructurados.
 
-Ejecución (con el entorno de Python activado, en dos terminales, desde la carpeta spark-streaming):
-    python socket_server.py --auto
-    python ejemplo4/dataframe_network_wordcount.py
+Ejecución (con el entorno de Python activado, en dos terminales, desde la carpeta ejemplo4):
+    python ../socket_server.py --auto       # Terminal 1: genera los datos de entrada
+    python dataframe_network_wordcount.py   # Terminal 2: programa de Spark
 """
 
 import os
